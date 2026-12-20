@@ -22,7 +22,21 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Syntax check
         run: node --check mcp/server.mjs
-      - name: Sync and version check
-        run: node scripts/check-sync.mjs
-      - name: MCP server tests
+      - name: Sync, version, and local AAIF validation
+        run: |
+          node scripts/check-sync.mjs
+          node scripts/validate-skill.mjs skills/kmd
+      - name: MCP and skill tests
         run: node --test tests/*.test.mjs
+
+  aaif-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install official AAIF skills-ref validator
+        run: pip install "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref"
+      - name: Validate canonical skill with skills-ref
+        run: skills-ref validate skills/kmd

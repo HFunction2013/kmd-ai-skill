@@ -1,0 +1,38 @@
+#!/bin/sh
+# Wrapper that runs the bundled kmd binary from the skill folder.
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+SKILL_DIR=$(dirname -- "$SCRIPT_DIR")
+ROOT_DIR=$(dirname -- "$(dirname -- "$SKILL_DIR")")
+
+if [ -n "${KMD_BIN:-}" ] && [ -x "$KMD_BIN" ]; then
+  exec "$KMD_BIN" "$@"
+fi
+
+os=unknown
+case "$(uname -s)" in
+  Darwin*) os=darwin ;;
+  Linux*) os=linux ;;
+  MINGW*|MSYS*|CYGWIN*) os=windows ;;
+esac
+
+arch=amd64
+case "$(uname -m)" in
+  x86_64|amd64) arch=amd64 ;;
+  arm64|aarch64) arch=arm64 ;;
+  *) arch=$(uname -m) ;;
+esac
+
+for candidate in "$ROOT_DIR/bin/$os-$arch/kmd" "$ROOT_DIR/bin/kmd"; do
+  if [ -x "$candidate" ]; then
+    exec "$candidate" "$@"
+  fi
+done
+
+if command -v kmd >/dev/null 2>&1; then
+  exec kmd "$@"
+fi
+
+echo "kmd binary not found. Extract the full kmd-ai-skill release archive (it bundles bin/kmd), or set KMD_BIN to a kmd executable." >&2
+exit 127

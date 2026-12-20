@@ -1,7 +1,7 @@
 {
   "name": "kmd-ai-skill",
-  "version": "0.1.7",
-  "description": "Claude-style AI skill and MCP server for KugouMusicDownloader (kmd). Release archives bundle the matching kmd binary for Windows, macOS, and Linux.",
+  "version": "0.1.8",
+  "description": "AAIF Agent Skills and MCP server for KugouMusicDownloader (kmd). Release archives bundle the matching kmd binary for Windows, macOS, and Linux.",
   "author": {
     "name": "HFunction2013"
   },
@@ -9,13 +9,17 @@
   "repository": "https://github.com/HFunction2013/kmd-ai-skill",
   "license": "MIT",
   "keywords": [
-    "kugou",
-    "kugou-music",
-    "kmd",
-    "mcp",
-    "mcp-server",
+    "aaif",
+    "agent-skills",
     "ai-skill",
     "claude-skill",
-    "music-downloader"
+    "kmd",
+    "kugou",
+    "kugou-music",
+    "mcp",
+    "mcp-server",
+    "music-downloader",
+    "qoder",
+    "trae"
   ]
 }

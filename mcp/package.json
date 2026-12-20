@@ -1,7 +1,7 @@
 {
   "name": "kmd-ai-skill",
-  "version": "0.1.7",
-  "description": "Dependency-free MCP server and Claude-style AI skill for KugouMusicDownloader (kmd), with bundled kmd binaries in release archives.",
+  "version": "0.1.8",
+  "description": "Dependency-free MCP server and AAIF Agent Skills / Claude-style skill for KugouMusicDownloader (kmd), with bundled kmd binaries in release archives.",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -12,17 +12,23 @@
     "node": ">=18"
   },
   "scripts": {
-    "check": "node scripts/check-sync.mjs && node --check mcp/server.mjs",
+    "check": "node scripts/check-sync.mjs && node scripts/validate-skill.mjs skills/kmd && node --check mcp/server.mjs",
     "test": "node --test tests/*.test.mjs",
+    "validate": "node scripts/validate-skill.mjs skills/kmd",
+    "install-skill": "node scripts/install-skill.mjs",
     "config": "node scripts/print-config.mjs"
   },
   "keywords": [
+    "aaif",
+    "agent-skills",
+    "ai-skill",
+    "claude-skill",
+    "kmd",
     "kugou",
     "kugou-music",
-    "kmd",
     "mcp",
     "mcp-server",
-    "ai-skill",
-    "claude-skill"
+    "qoder",
+    "trae"
   ]
 }

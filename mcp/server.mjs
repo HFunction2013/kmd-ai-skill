@@ -1089,7 +1089,7 @@ async function handleRequest(method, params) {
           prompts: { listChanged: false },
         },
         serverInfo: { name: SERVER_NAME, version: VERSION },
-        instructions: "KMD (KugouMusicDownloader) AI skill MCP server. Use kmd_whoami/vip tools for account, kmd_search for discovery, download tools for songs/playlists/MVs/lyrics, and kmd_job_status for background jobs. Binary for kmd is bundled; no separate installation is required.",
+        instructions: "KMD (KugouMusicDownloader) AI skill MCP server, compatible with AAIF Agent Skills. Use kmd_whoami/vip tools for account, kmd_search for discovery, download tools for songs/playlists/MVs/lyrics, and kmd_job_status for background jobs. The packaged kmd binary is bundled; no separate installation is required. Read resource kmd://skill for the skill instructions.",
       };
     }
     case "ping":
@@ -1120,7 +1120,13 @@ async function handleRequest(method, params) {
     case "resources/read": {
       const uri = params?.uri;
       if (uri === "kmd://skill") {
-        const text = fs.readFileSync(path.join(ROOT, "SKILL.md"), "utf8");
+        const candidates = [
+          path.join(ROOT, "skills", "kmd", "SKILL.md"),
+          path.join(ROOT, "SKILL.md"),
+        ];
+        const skillPath = candidates.find((p) => fs.existsSync(p));
+        if (!skillPath) throw Object.assign(new Error("skill SKILL.md not found in this package"), { code: -32603 });
+        const text = fs.readFileSync(skillPath, "utf8");
         return { contents: [{ uri, mimeType: "text/markdown", text }] };
       }
       if (uri === "kmd://version") {

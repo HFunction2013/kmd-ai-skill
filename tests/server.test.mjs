@@ -271,7 +271,8 @@ test("resources/read serves version and skill resources", async () => {
     const uris = list.resources.map((r) => r.uri);
     assert.ok(uris.includes("kmd://skill"));
     const ver = await s.request("resources/read", { uri: "kmd://version" });
-    assert.match(ver.contents[0].text, /^0\.1\.7/m);
+    const currentVersion = fs.readFileSync(path.join(ROOT, "VERSION"), "utf8").trim();
+    assert.match(ver.contents[0].text, new RegExp(`^${currentVersion.replace(/\./g, "\\.")}`, "m"));
     const skill = await s.request("resources/read", { uri: "kmd://skill" });
     assert.match(skill.contents[0].text, /^---\nname: kmd/m);
   } finally {
