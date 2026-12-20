@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish (must match VERSION, e.g. v0.1.7)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify version and tests
+        run: |
+          node scripts/check-sync.mjs
+          node --check mcp/server.mjs
+          node --test tests/*.test.mjs
+
+      - name: Resolve version
+        id: v
+        run: |
+          set -euo pipefail
+          V="$(tr -d ' \r\n' < VERSION)"
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if [ "$TAG" != "v$V" ]; then
+            echo "Tag $TAG does not match VERSION v$V" >&2
+            exit 1
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+
+      - name: Download kmd binaries from upstream release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          V="${{ steps.v.outputs.version }}"
+          rm -rf upstream && mkdir -p upstream
+          gh release download "v$V" -R HFunction2013/KugouMusicDownloader -D upstream
+          ls -lh upstream
+
+      - name: Package release archives
+        id: pkg
+        run: |
+          set -euo pipefail
+          bash scripts/package-release.sh "$PWD/upstream" "$PWD/dist/release"
+          V="${{ steps.v.outputs.version }}"
+          {
+            echo "notes<<EOF"
+            echo "## kmd-ai-skill v$V"
+            echo ""
+            echo "Claude-style AI skill + MCP server for KugouMusicDownloader (kmd)."
+            echo "Every archive bundles the matching **kmd v$V** binary under \`bin/\` — no separate kmd download is needed."
+            echo ""
+            echo "| Platform | Archive | kmd binary |"
+            echo "|---|---|---|"
+            echo "| Windows x64 | \`kmd-ai-skill_${V}_windows_amd64.zip\` | \`bin/kmd.exe\` |"
+            echo "| Windows ARM64 | \`kmd-ai-skill_${V}_windows_arm64.zip\` | \`bin/kmd.exe\` |"
+            echo "| macOS Intel | \`kmd-ai-skill_${V}_darwin_amd64.tar.gz\` | \`bin/kmd\` |"
+            echo "| macOS Apple Silicon | \`kmd-ai-skill_${V}_darwin_arm64.tar.gz\` | \`bin/kmd\` |"
+            echo "| Linux x64 | \`kmd-ai-skill_${V}_linux_amd64.tar.gz\` | \`bin/kmd\` |"
+            echo "| Linux ARM64 | \`kmd-ai-skill_${V}_linux_arm64.tar.gz\` | \`bin/kmd\` |"
+            echo ""
+            echo "### Quick start"
+            echo "Extract the archive for your platform, then point your AI client at \`mcp/server.mjs\` (requires Node.js 18+). See \`docs/clients.md\` in the archive for Claude Desktop, Claude Code, Cursor, Windsurf, Cline, Continue, Gemini CLI and generic MCP configs. \`SKILL.md\` is the Claude-style skill; \`.claude-plugin/plugin.json\` and \`.mcp.json\` are included for Claude Code plugin loading."
+            echo ""
+            echo "SHA-256 checksums are in \`checksums.txt\`."
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          name: kmd-ai-skill ${{ steps.v.outputs.tag }}
+          body: ${{ steps.pkg.outputs.notes }}
+          files: |
+            dist/release/*.zip
+            dist/release/*.tar.gz
+            dist/release/checksums.txt
+          fail_on_unmatched_files: true

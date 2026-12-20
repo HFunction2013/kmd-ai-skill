@@ -1,0 +1,28 @@
+{
+  "name": "kmd-ai-skill",
+  "version": "0.1.7",
+  "description": "Dependency-free MCP server and Claude-style AI skill for KugouMusicDownloader (kmd), with bundled kmd binaries in release archives.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "bin": {
+    "kmd-mcp": "mcp/server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node scripts/check-sync.mjs && node --check mcp/server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "config": "node scripts/print-config.mjs"
+  },
+  "keywords": [
+    "kugou",
+    "kugou-music",
+    "kmd",
+    "mcp",
+    "mcp-server",
+    "ai-skill",
+    "claude-skill"
+  ]
+}
