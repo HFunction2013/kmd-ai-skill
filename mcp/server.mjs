@@ -455,7 +455,7 @@ const TOOLS = [
   },
   {
     name: "kmd_config",
-    description: "Show KMD config path, device identity, portable state, settings path, and download thread count as JSON.",
+    description: "Show KMD config path, device identity, portable state, settings path, download thread count, and default download quality as JSON.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -567,7 +567,7 @@ const TOOLS = [
         album_audio_id: { type: "string", description: "MixSongID / album_audio_id from search or playlist." },
         name: { type: "string", description: "Output filename base, e.g. 'Singer - Song'." },
         output_dir: { type: "string", description: "Output directory (default kmd working directory)." },
-        quality: { type: "string", description: "auto, 128, 320, flac, high, super, viper_clear, viper_tape, viper_atmos, multitrack." },
+        quality: { type: "string", description: "Optional. auto, 128, 320, flac, high, super, viper_clear, viper_tape, viper_atmos, multitrack. Omit to use the persisted settings.ini quality." },
         lyric: { type: "boolean", description: "Also download and decrypt lyrics." },
         lyric_format: { type: "string", enum: ["lrc", "krc"], description: "Lyric format to request (default lrc)." },
         lyric_raw: { type: "boolean", description: "Keep raw encrypted .krc instead of decrypted .lrc." },
@@ -583,12 +583,12 @@ const TOOLS = [
   },
   {
     name: "kmd_download_playlist",
-    description: "Download songs/lyrics from a Kugou playlist by global_collection_id, share URL, or short link (e.g. https://t1.kugou.com/...). Supports ranges, flat output, M3U8, threads, and lyrics. Defaults to a background job; poll kmd_job_status. Set list_only=true and background=false to preview tracks.",
+    description: "Download songs/lyrics from a Kugou playlist by global_collection_id, share URL, or short link (e.g. https://t1.kugou.com/...). Supports ranges, flat output, M3U8, threads, lyrics, and a saved default quality. Defaults to a background job; poll kmd_job_status. Set list_only=true and background=false to preview tracks.",
     inputSchema: {
       type: "object",
       properties: {
         playlist: { type: "string", description: "global_collection_id, Kugou playlist URL, share text, or short link." },
-        quality: { type: "string" },
+        quality: { type: "string", description: "Optional. Omit to use the persisted settings.ini quality." },
         output_dir: { type: "string" },
         page_size: { type: "integer", minimum: 1, maximum: 300 },
         start: { type: "integer", minimum: 1, description: "First track index (1-based)." },
@@ -688,7 +688,7 @@ const TOOLS = [
   },
   {
     name: "kmd_settings_show",
-    description: "Show KMD settings.ini path, portable state, and download thread count as JSON.",
+    description: "Show KMD settings.ini path, portable state, download thread count, and default download quality as JSON.",
     inputSchema: { type: "object", properties: {} },
   },
   {
@@ -698,6 +698,21 @@ const TOOLS = [
       type: "object",
       properties: { threads: { type: "integer", minimum: 1, maximum: 64 } },
       required: ["threads"],
+    },
+  },
+  {
+    name: "kmd_settings_set_quality",
+    description: "Set the default download quality in settings.ini, respecting portable mode location. Song/playlist downloads and the GUI use this value when quality is omitted; no per-download quality prompt is needed.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        quality: {
+          type: "string",
+          enum: ["auto", "128", "320", "flac", "high", "super", "viper_clear", "viper_tape", "viper_atmos", "multitrack"],
+          description: "Default quality tier. Higher tiers require the matching Kugou VIP entitlement.",
+        },
+      },
+      required: ["quality"],
     },
   },
   {
@@ -984,6 +999,12 @@ async function callTool(name, a = {}) {
       const threads = asInt(a.threads, "threads", { min: 1, max: 64 });
       if (threads === undefined) throw new Error("threads is required");
       return run(["settings", "threads", String(threads)]);
+    }
+    case "kmd_settings_set_quality": {
+      const allowed = ["auto", "128", "320", "flac", "high", "super", "viper_clear", "viper_tape", "viper_atmos", "multitrack"];
+      const quality = String(a.quality ?? "").trim().toLowerCase();
+      if (!allowed.includes(quality)) throw new Error(`quality must be one of: ${allowed.join(", ")}`);
+      return run(["settings", "quality", quality]);
     }
     case "kmd_portable": {
       const mode = a.mode || "status";

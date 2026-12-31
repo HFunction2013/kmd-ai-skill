@@ -72,7 +72,8 @@ if (cmd === "whoami") {
   else if (sub === "decrypt") out({ decrypted: positionals() });
   else out({ lyric: sub });
 } else if (cmd === "settings") {
-  if (has("--json")) out({ threads: 4, path: "/tmp/fake/settings.ini" });
+  if (has("--json")) out({ threads: 4, quality: "auto", path: "/tmp/fake/settings.ini" });
+  else if (args[1] === "quality") out({ quality: args[2] });
   else out(`threads set to ${args[1]}`);
 } else if (cmd === "portable") {
   out(`portable ${args[1] || "status"}: ok`);

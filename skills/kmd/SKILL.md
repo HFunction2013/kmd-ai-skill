@@ -1,12 +1,12 @@
 ---
 name: kmd
-description: Kugou Music (酷狗音乐/酷狗概念版) downloader skill backed by the bundled kmd CLI and MCP server. Use when the user wants to log in to Kugou, claim the free daily VIP (每日免费VIP), search Kugou songs/playlists/albums/artists/MVs/lyrics, download songs, playlists or MVs with lyrics (搜索、下载歌曲/歌单/MV/歌词), decrypt KGM/KRC files (KGM解密、歌词解密), configure download threads, toggle portable mode, or run the local KMD web GUI. The release archive already bundles the matching kmd binary for Windows, macOS, and Linux; do not ask the user to download kmd separately.
+description: Kugou Music (酷狗音乐/酷狗概念版) downloader skill backed by the bundled kmd CLI and MCP server. Use when the user wants to log in to Kugou, claim the free daily VIP (每日免费VIP), search Kugou songs/playlists/albums/artists/MVs/lyrics, download songs, playlists or MVs with lyrics (搜索、下载歌曲/歌单/MV/歌词), decrypt KGM/KRC files (KGM解密、歌词解密), configure download threads and default quality, toggle portable mode, or run the local KMD web GUI (with tabbed pages and a quality selector). The release archive already bundles the matching kmd binary for Windows, macOS, and Linux; do not ask the user to download kmd separately.
 license: MIT
 compatibility: Requires Node.js 18+ only for the optional MCP server; the matching kmd binary for Windows, macOS, or Linux is bundled in each release archive. Network access is needed for Kugou API features. Works in any AAIF Agent Skills client, including Claude Code, Trae, Qoder, CodeBuddy, Qwen Code, Kimi Code, Cursor, Codex, and Gemini CLI.
 metadata:
   author: HFunction2013
-  version: "0.1.8"
-  kmd_version: "0.1.7"
+  version: "0.1.9"
+  kmd_version: "0.1.8"
   upstream: HFunction2013/KugouMusicDownloader
   repository: HFunction2013/kmd-ai-skill
   license: MIT
@@ -88,6 +88,9 @@ archive.
 - Playlist: `kmd_download_playlist` with `playlist`, `output_dir`, `quality`,
   `lyric`, `threads`, `m3u`, `start`/`end`/`limit`, `flat`, `overwrite`.
   Defaults to a background job; poll the returned `job_id`.
+- `quality` is optional on both download tools. When omitted, kmd uses the
+  persisted `quality` value in `settings.ini` (initially `auto`), so do not ask
+  the user for a quality on every download; configure it once instead.
 - MV: `kmd_download_mv` with `hash` or `song` (`album_audio_id`), optional
   `resolution` (`1080p`, `720p`, `480p`, ...).
 - Lyrics: `kmd_lyric_search`, `kmd_lyric_download`, `kmd_lyric_decrypt`.
@@ -96,14 +99,22 @@ archive.
 
 ### Settings, portable mode, GUI
 
-- Show paths, portable state, and threads: `kmd_config`, `kmd_settings_show`.
+- Show paths, portable state, default quality, and threads: `kmd_config`,
+  `kmd_settings_show`.
 - Set playlist download threads (1–64): `kmd_settings_set_threads` or
   `kmd settings threads <N>`.
+- Set default download quality: `kmd_settings_set_quality` or
+  `kmd settings quality <value>` (`auto`, `128`, `320`, `flac`, `high`, `super`,
+  `viper_clear`, `viper_tape`, `viper_atmos`, `multitrack`). This saved value is
+  used by song/playlist downloads (CLI/MCP) and the GUI whenever `quality` is
+  omitted.
 - Portable mode moves `config.json` and `settings.ini` next to the kmd binary so
   copying the folder preserves login across devices: `kmd_portable` with
   `mode="on" | "off" | "status"`.
 - Start the local web GUI: `kmd_gui_start` returns `web_url` when listening; stop
-  it with `kmd_job_cancel`. CLI: `kmd gui`.
+  it with `kmd_job_cancel`. CLI: `kmd gui`. The GUI uses embedded tabs (歌曲搜索 /
+  歌单下载 / 下载任务 / 设置) instead of stacked sections; the 设置 tab stores the
+  default quality and thread count in `settings.ini`.
 
 ## Tool and CLI reference
 
@@ -131,6 +142,7 @@ skill from `.agents/skills/kmd/`, `.trae/skills/kmd/`, `.qoder/skills/kmd/`,
 ./scripts/kmd download <hash> --album-id <album_id> --album-audio-id <album_audio_id> --name "歌手 - 歌名" --lyric --out ./downloads
 ./scripts/kmd download-playlist "https://t1.kugou.com/..." --lyric --m3u --out ./downloads
 ./scripts/kmd settings threads 4
+./scripts/kmd settings quality flac
 ./scripts/kmd portable on
 ./scripts/kmd gui --out ./downloads
 ```

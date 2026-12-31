@@ -1,6 +1,6 @@
 {
   "name": "kmd-ai-skill",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Dependency-free MCP server and AAIF Agent Skills / Claude-style skill for KugouMusicDownloader (kmd), with bundled kmd binaries in release archives.",
   "type": "module",
   "private": true,

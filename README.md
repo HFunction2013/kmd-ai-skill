@@ -30,11 +30,11 @@ platform, so you do not need to download or install `kmd` separately.
 | Account | `kmd_version`, `kmd_whoami`, `kmd_config`, `kmd_login_qr`, `kmd_login_phone`, `kmd_login_password`, `kmd_login_refresh`, `kmd_logout` |
 | Free daily VIP | `kmd_vip_status`, `kmd_vip_auto`, `kmd_vip_claim`, `kmd_vip_days` |
 | Discovery | `kmd_search` (song / special / album / author / mv / lyric), `kmd_hot` |
-| Downloads | `kmd_download_song`, `kmd_download_playlist` (incl. short links, ranges, threads, M3U8, lyrics), `kmd_download_mv` |
+| Downloads | `kmd_download_song`, `kmd_download_playlist` (incl. short links, ranges, threads, M3U8, lyrics, and saved default quality), `kmd_download_mv` |
 | Lyrics | `kmd_lyric_search`, `kmd_lyric_download`, `kmd_lyric_decrypt` |
 | Decryption | `kmd_decrypt` (`.kgm` / `.kgma` / `.vpr` / `.krc`, bundled unlock-music inside kmd) |
-| Settings | `kmd_settings_show`, `kmd_settings_set_threads`, `kmd_portable` |
-| GUI | `kmd_gui_start` |
+| Settings | `kmd_settings_show`, `kmd_settings_set_threads`, `kmd_settings_set_quality`, `kmd_portable` |
+| GUI | `kmd_gui_start` (embedded tabs: 歌曲搜索 / 歌单下载 / 下载任务 / 设置, with saved quality selector) |
 | Jobs / escape hatch | `kmd_job_start`, `kmd_job_status`, `kmd_job_send`, `kmd_job_cancel`, `kmd_job_list`, `kmd_run` |
 
 ## AAIF Agent Skills compatibility
@@ -157,6 +157,7 @@ The bundled binary can also be used directly, either via the skill wrapper or
 ./skills/kmd/scripts/kmd search --json "周杰伦 晴天"
 ./skills/kmd/scripts/kmd download <hash> --lyric --out ./downloads
 ./skills/kmd/scripts/kmd download-playlist "https://t1.kugou.com/..." --lyric --m3u --out ./downloads
+./skills/kmd/scripts/kmd settings quality flac
 ./skills/kmd/scripts/kmd gui --out ./downloads
 ```
 

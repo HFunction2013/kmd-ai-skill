@@ -1,6 +1,6 @@
 {
   "name": "kmd-ai-skill",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "AAIF Agent Skills and MCP server for KugouMusicDownloader (kmd). Release archives bundle the matching kmd binary for Windows, macOS, and Linux.",
   "author": {
     "name": "HFunction2013"

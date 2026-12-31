@@ -81,7 +81,7 @@ test("initialize negotiates protocol and lists full tool set", async () => {
       "kmd_vip_auto", "kmd_vip_claim", "kmd_vip_days", "kmd_search", "kmd_hot",
       "kmd_download_song", "kmd_download_playlist", "kmd_download_mv",
       "kmd_lyric_search", "kmd_lyric_download", "kmd_lyric_decrypt", "kmd_decrypt",
-      "kmd_settings_show", "kmd_settings_set_threads", "kmd_portable", "kmd_gui_start",
+      "kmd_settings_show", "kmd_settings_set_threads", "kmd_settings_set_quality", "kmd_portable", "kmd_gui_start",
       "kmd_job_start", "kmd_job_status", "kmd_job_send", "kmd_job_cancel", "kmd_job_list",
       "kmd_run",
     ]) {
@@ -239,6 +239,11 @@ test("settings, portable, lyric and decrypt commands construct correctly", async
     assert.match(threads.structuredContent.command, /settings threads 8$/);
     const bad = await s.call("kmd_settings_set_threads", { threads: 0 });
     assert.equal(bad.isError, true);
+    const quality = await s.call("kmd_settings_set_quality", { quality: "flac" });
+    assert.equal(quality.isError, false);
+    assert.match(quality.structuredContent.command, /settings quality flac$/);
+    const badQuality = await s.call("kmd_settings_set_quality", { quality: "bad" });
+    assert.equal(badQuality.isError, true);
     const portable = await s.call("kmd_portable", { mode: "on" });
     assert.match(portable.structuredContent.command, /portable on/);
     const lyr = await s.call("kmd_lyric_download", { hash: "HASH123", album_audio_id: 999, duration: 269000, format: "lrc", output_dir: "/tmp/l" });

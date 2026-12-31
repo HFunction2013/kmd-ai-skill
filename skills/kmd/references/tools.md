@@ -12,7 +12,7 @@ This reference covers every MCP tool exposed by `mcp/server.mjs` and the raw
 |---|---|---|
 | `kmd_version` | none | Show skill/bundle version, binary path, and `kmd --version`. |
 | `kmd_whoami` | none | Check login state and account info (`kmd whoami --json`). |
-| `kmd_config` | none | Show config paths, portable state, settings path, threads. |
+| `kmd_config` | none | Show config paths, portable state, settings path, threads, and default quality. |
 | `kmd_login_qr` | `wait_seconds` (5–600, default 180) | Start QR login as a background job; poll `kmd_job_status` for `qr_url`/ASCII QR. |
 | `kmd_login_phone` | `mobile`, `code` (optional), `background` (optional) | Login by phone + SMS. Without `code`, starts a job, sends SMS, and waits for `kmd_job_send`. |
 | `kmd_login_password` | `username`, `password`, `background` (optional) | Login with username/password. |
@@ -47,7 +47,10 @@ Key song fields: `FileHash` (file hash), `AlbumID`, `MixSongID` (same as
 | `kmd_download_mv` | `hash` or `song` (`album_audio_id`), `index`, `resolution`, `name`, `output_dir`, `quiet`, `background` | Download MV. |
 
 Quality values typically include `auto`, `128`, `320`, `flac`, `high`, `super`,
-`viper_clear`, `viper_tape`, `viper_atmos`, `multitrack`.
+`viper_clear`, `viper_tape`, `viper_atmos`, `multitrack`. Omitting `quality` on
+`kmd_download_song` / `kmd_download_playlist` uses the persisted `quality` value
+from `settings.ini` (initially `auto`), so quality can be configured once rather
+than supplied on every download.
 
 ### Lyrics and decryption
 
@@ -62,10 +65,11 @@ Quality values typically include `auto`, `128`, `320`, `flac`, `high`, `super`,
 
 | Tool | Arguments | Description |
 |---|---|---|
-| `kmd_settings_show` | none | Show `settings.ini` path, portable state, threads. |
+| `kmd_settings_show` | none | Show `settings.ini` path, portable state, threads, and default quality. |
 | `kmd_settings_set_threads` | `threads` (1–64) | Set playlist download thread count in `settings.ini`. |
+| `kmd_settings_set_quality` | `quality` (`auto`, `128`, `320`, `flac`, `high`, `super`, `viper_clear`, `viper_tape`, `viper_atmos`, `multitrack`) | Set the default download quality in `settings.ini`; used when `quality` is omitted by download tools and CLI commands. |
 | `kmd_portable` | `mode` (`status`/`on`/`off`) | Toggle portable mode; `on`/`off` moves `config.json` and `settings.ini`. |
-| `kmd_gui_start` | `addr` (default `127.0.0.1:8765`), `output_dir`, `open_browser` | Start local web GUI as a background job; returns `web_url`. Stop with `kmd_job_cancel`. |
+| `kmd_gui_start` | `addr` (default `127.0.0.1:8765`), `output_dir`, `open_browser` | Start local web GUI as a background job; returns `web_url`. Stop with `kmd_job_cancel`. GUI pages are embedded tabs (歌曲搜索 / 歌单下载 / 下载任务 / 设置); the 设置 tab stores default quality and thread count and downloads no longer prompt for quality. |
 
 ### Jobs and escape hatch
 
@@ -112,7 +116,8 @@ kmd decrypt [--out DIR] [--remove-source] [--json] <paths...>
 kmd gui [--addr HOST:PORT] [--out DIR] [--no-open]
 kmd config [--json]
 kmd portable [on|off|status]
-kmd settings [show] [--json] | settings threads <N> | settings set threads <N>
+kmd settings [show] [--json] | settings threads <N> | settings quality <value>
+kmd settings set threads <N> | settings set quality <value>
 kmd threads [N]
 ```
 
